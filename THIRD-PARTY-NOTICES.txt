@@ -40,7 +40,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 ------------------------------------------------------------
 2. JSZip
 ------------------------------------------------------------
-用途：阅读器中读写 .zip 归档（docx 内部为 zip 包）。
+用途：阅读器、私人档案馆中读写 .zip 归档（docx 内部为 zip 包）。
 许可：MIT 或 GPL-3.0 双许可（可择一使用）
 版权：Copyright (c) 2009-2016 Stuart Knightley, David Duponchel,
       Franz Buchinger, António Afonso
@@ -52,7 +52,7 @@ MIT 与 GPLv3 二选一，详见原项目 LICENSE。
 ------------------------------------------------------------
 3. pako
 ------------------------------------------------------------
-用途：阅读器中做 zlib/deflate 解压。
+用途：阅读器、私人档案馆与榛仁白巧点心盒中做 zlib / deflate 解压。
 许可：MIT（源码其余部分）/ Zlib（/src/zlib 目录），双许可
 版权：Copyright (C) 2014-2017 Vitaly Puzrin, Andrei Tuputcyn
 来源：https://github.com/nodeca/pako
@@ -69,10 +69,55 @@ MIT 与 GPLv3 二选一，详见原项目 LICENSE。
 词典整理自 jieba 开源词典，版权归原项目所有。
 
 ------------------------------------------------------------
-待补充（文件尚未上传，上传后核对）
+5. pdf-lib
 ------------------------------------------------------------
-- 个人档案库：内联使用的 exceljs（MIT, Copyright (c) 2014-2019 Guyon Roche,
-  https://github.com/exceljs/exceljs）与 JSZip（见上），待预览页与安装包
-  上传后按实际打包内容补充核对。
-- MC 模组（taggedlib / springmodule）：依赖链与第三方库许可待进一步核查；
-  模组元数据标注为 MIT。
+用途：榛仁白巧点心盒中做 PDF 分割 / 合并（页面复制、页范围分组、多文件合并）。
+许可：MIT License
+版权：Copyright (c) 2019 Andrew Dillon
+来源：https://github.com/Hopding/pdf-lib
+说明：未修改库本体，仅在其上封装 splitPdf / mergePdf。
+
+------------------------------------------------------------
+6. PDF.js
+------------------------------------------------------------
+用途：榛仁白巧点心盒中做 PDF 渲染与文本抽取。
+许可：Apache License 2.0
+版权：Copyright 2020 Mozilla Foundation
+来源：https://github.com/mozilla/pdf.js
+说明：PDF.js 自带完整 Apache 2.0 条款，见库文件头部注释。
+
+------------------------------------------------------------
+7. three.js
+------------------------------------------------------------
+用途：榛仁白巧点心盒「动作参考」模块的三维渲染。
+许可：MIT License
+版权：Copyright © three.js authors
+来源：https://github.com/mrdoob/three.js
+说明：以 scoped 方式内嵌，未修改库本体。
+
+------------------------------------------------------------
+8. FlyingMouse Format（飞鼠格式）
+------------------------------------------------------------
+用途：榛仁白巧点心盒中的该格式解析 / 转换支持。
+许可：非商用许可（Non-Commercial License）
+来源：https://github.com/LaoFeng-mouse/flyingmouse-format
+说明：本组件不属于本项目 MIT 授权范围，不得用于商业用途；
+      商用前须向原项目取得授权。具体条款以原项目 LICENSE 为准。
+
+------------------------------------------------------------
+9. ExcelJS（及其依赖 dayjs、fast-csv）
+------------------------------------------------------------
+用途：私人档案馆导出 Excel；JSZip 与 pako 亦在该工具内使用（见第 2、3 条）。
+许可：MIT License
+版权：Copyright (c) 2014-2019 Guyon Roche
+来源：https://github.com/exceljs/exceljs
+依赖：dayjs（MIT，https://github.com/iamkun/dayjs）、
+      fast-csv（MIT，https://github.com/C2FO/fast-csv）
+
+------------------------------------------------------------
+10. 两个 Minecraft 模组
+------------------------------------------------------------
+taggedlib（共享分页整理库）与 springmodule（弹簧发射台）均为服务端 Fabric 模组，
+自身代码采用 MIT，依赖 Fabric Loader（Apache-2.0）与 Fabric API（MIT），
+运行期不打包上述依赖，由服务端自行安装。
+模组 jar 内除本项目代码外无第三方库。

@@ -1,4 +1,4 @@
-# Tagged Library（共享分页整理库）v2
+# Tagged Library（共享分页整理库）1.1.5
 
 一个**服务端专用**的 Fabric 模组：用**染料颜色**把箱子归入不同的“库”，同一个颜色的所有箱子**共通**同一个**自动整理、可分页**的共享库存——存入自动合并排序，打开箱子直接看、直接拿，还能在箱子里翻页。
 
@@ -118,18 +118,9 @@
 
 ---
 
-## 8. 自行构建
+## 8. 构建说明
 
-本仓库已带 Gradle Wrapper，需要 JDK 25。
-
-```bash
-./gradlew build        # Linux / macOS
-gradlew.bat build      # Windows
-```
-
-产物在 `build/libs/taggedlib-<版本>.jar`（含 `-sources.jar`）。
-
-**本地一键测试**：`./gradlew runServer`（启动一个 26.3 测试服并加载本模组；先在 `run/eula.txt` 写 `eula=true`）。
+本仓库仅发布构建产物 `taggedlib-1.1.5.jar.zip`，不含源码工程，因此不提供自行构建。
 
 ---
 
@@ -150,7 +141,7 @@ gradlew.bat build      # Windows
 - `getAllKeys()` 改名为 `keySet()`。
 - `NbtIo.readCompressed(Path)` 需改为 `NbtIo.readCompressed(Path, NbtAccounter.unlimitedHeap())`。
 - `Inventory.items` 变为私有，改用 `getContainerSize() / getItem(i) / setItem(i, stack)`。
-- **权限 API 重构**：`hasPermission(int)`、`getPermissions()`、`ServerPlayer.hasPermissions(int)` 均不存在；改为 `PermissionSet` 体系。判断 OP 用 `Player.canUseGameMasterBlocks()`（OP 等级 ≥ 2）。
+- **权限 API 重构**：`hasPermission(int)`、`getPermissions()`、`ServerPlayer.hasPermissions(int)` 均不存在；改为 `PermissionSet` 体系。判断 OP 用 `Permissions.COMMANDS_GAMEMASTER`（生存 / 创造 OP 均可用）。
 - **染料颜色**：`DyeColor.getColor(...)` 已移除；改为从物品注册名解析（`orange_dye` → `orange`）。
 - **命名物品**：`ItemStack.setHoverName(...)` 已移除；改用 `stack.set(DataComponents.CUSTOM_NAME, Component)`。
 - **菜单**：`ChestMenu.getContainer()` 存在，可直接拿到箱子 Container；`player.containerMenu` 仍在。
@@ -186,7 +177,7 @@ gradlew.bat build      # Windows
 
 ## 13. 许可证
 
-MIT，见 `LICENSE`。
+MIT，见仓库根目录 `LICENSE`。
 
 ---
 

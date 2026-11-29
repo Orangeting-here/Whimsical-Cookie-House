@@ -535,7 +535,7 @@ body{overflow:hidden}
     <p class="cover-sub">自己写的一些页面和数据，搁这儿。</p>
     <div class="cover-meta">
       <span class="cover-author">Orangeting-here</span>
-      <span class="cover-date">最近更新 2026-11-28</span>
+      <span class="cover-date">最近更新 2026-11-29</span>
     </div>
   </div>
   <div class="cover-bottom">
@@ -551,7 +551,7 @@ body{overflow:hidden}
 <section class="showcase screen" id="showcase">
   <div class="box-ico" aria-hidden="true">🍫</div>
   <h2 class="box-name">榛仁白巧点心盒</h2>
-  <p class="box-sub">格式互转 · 文字提取 · 教务日历 · 题库，30 个工具装一盒。单个 HTML 离线可用，双击就开，免安装，数据不出本机。</p>
+  <p class="box-sub">格式互转 · 文字提取 · 教务日历 · 题库。单个 HTML 离线可用，双击就开，免安装，数据不出本机。</p>
   <div class="box-chips">
     <span class="box-chip">离线可用</span>
     <span class="box-chip">单文件</span>
@@ -620,7 +620,7 @@ body{overflow:hidden}
   <span id="footStat">—</span>
   <span class="foot-meta">
     <span class="foot-author">Orangeting-here</span>
-    <span class="foot-date">最近更新 2026-11-28</span>
+    <span class="foot-date">最近更新 2026-11-29</span>
   </span>
 </footer>
 </section>
@@ -668,12 +668,8 @@ body{overflow:hidden}
    ═══════════════════════════════════════════════════════ */
 window.BOX_FOLDER = '榛仁白巧点心盒';
 (function(){
-  var s = document.createElement('script');
-  s.src = window.BOX_FOLDER + '/embed/embed.js';
-  s.async = true;
-  document.head.appendChild(s);
-  /* 「开始使用」「新窗口」的地址都跟着配置走 */
-  var base = 'https://orangeting-here.github.io/Whimsical-Cookie-House/' + encodeURI(window.BOX_FOLDER + '/index.html');
+  /* 「开始使用」「新窗口」都走相对路径：本地双击能开本地文件，线上部署也自动指向同仓库 */
+  var base = encodeURI(window.BOX_FOLDER + '/index.html');
   window.BOX_URL = base;
   var cta = document.querySelector('.box-cta');
   if (cta) cta.href = base;
@@ -704,6 +700,19 @@ window.BOX_FOLDER = '榛仁白巧点心盒';
 ---------------------------------------------------------- */
 const APPS = [
   {
+    id:'cookiebox',
+    cat:'工具',
+    name:'榛仁白巧点心盒',
+    desc:'格式互转、文字提取、教务日历、题库合在一页；OCR 首次需联网下载识别引擎，之后可离线使用。',
+    kind:'html',
+    color:'indigo',
+    tags:['纯前端','单文件','离线'],
+    size:'5.5 MB',
+    date:'2026-11-29',
+    path:'榛仁白巧点心盒/index.html',
+    fileName:'index.html'
+  },
+  {
     id:'notes',
     cat:'备忘',
     name:'随手贴',
@@ -711,8 +720,8 @@ const APPS = [
     kind:'html',
     color:'blue',
     tags:['纯前端','记事','安卓'],
-    size:'68 KB / 462 KB',
-    date:'2026-11-17',
+    size:'73 KB / 517 KB',
+    date:'2026-11-29',
     path:'随手贴/最新版-随手贴.html',
     fileName:'最新版-随手贴.html',
     links:[
@@ -729,7 +738,7 @@ const APPS = [
     color:'green',
     tags:['纯前端','写作'],
     size:'2.5 MB',
-    date:'2026-11-17',
+    date:'2026-11-29',
     path:'词频分析器/最新版-词频分析器.html',
     fileName:'最新版-词频分析器.html'
   },
@@ -741,8 +750,8 @@ const APPS = [
     kind:'html',
     color:'purple',
     tags:['纯前端','阅读'],
-    size:'410 KB',
-    date:'2026-11-17',
+    size:'411 KB',
+    date:'2026-11-29',
     path:'阅读器/最新版-阅读器.html',
     fileName:'最新版-阅读器.html'
   },
@@ -755,7 +764,7 @@ const APPS = [
     color:'orange',
     tags:['MC模组','服务端','Fabric','26.3'],
     size:'35 KB',
-    date:'2026-11-17',
+    date:'2026-11-29',
     path:'MC.mod-箱子/taggedlib-1.1.5.jar.zip',
     fileName:'taggedlib-1.1.5.jar.zip'
   },
@@ -767,8 +776,8 @@ const APPS = [
     kind:'jar',
     color:'teal',
     tags:['MC模组','Fabric','26.3'],
-    size:'50 KB',
-    date:'2026-11-17',
+    size:'47 KB',
+    date:'2026-11-29',
     path:'MC.mod-弹簧/springmodule-1.0.0.jar.zip',
     fileName:'springmodule-1.0.0.jar.zip'
   },
@@ -780,10 +789,10 @@ const APPS = [
     kind:'html',
     color:'pink',
     tags:['离线','履历','加密备份','电脑版','手机版'],
-    size:'1.7 MB',
-    date:'2026-11-28',
-    path:'私人档案馆/最新版-私人档案库.html',
-    fileName:'最新版-私人档案库.html',
+    size:'1.6 MB',
+    date:'2026-11-29',
+    path:'私人档案馆/最新版-私人档案馆.html',
+    fileName:'最新版-私人档案馆.html',
     links:[
       { t:'电脑版 · 安卓', path:'https://github.com/Orangeting-here/Whimsical-Cookie-House/releases/latest', direct:true }
     ]
@@ -791,7 +800,7 @@ const APPS = [
 ];
 
 /* ---------- 链接来源：换仓库只改这两行 ---------- */
-const SITE = 'https://orangeting-here.github.io/Whimsical-Cookie-House/';
+const SITE = './';
 const RAW  = 'https://raw.githubusercontent.com/Orangeting-here/Whimsical-Cookie-House/main/';
 
 function joinUrl(base, p){ if (p && /^https?:\/\//i.test(p)) return p; return encodeURI(base + p); }
@@ -1039,7 +1048,7 @@ document.getElementById('boxCatBack').addEventListener('click', closeBoxCat);
    ③ 新标签 / 同页跳转（最后兜底）
    路径由顶部 BOX_FOLDER 统一控制，这里不用改。 */
 const BOX_INDEX_PATH = window.BOX_FOLDER + '/index.html';
-const BOX_ONLINE = 'https://orangeting-here.github.io/Whimsical-Cookie-House/' + encodeURI(BOX_INDEX_PATH);
+const BOX_ONLINE = encodeURI(BOX_INDEX_PATH);
 
 /* 内置内嵌壳 */
 const beEl = document.getElementById('boxEmbed');
@@ -1103,8 +1112,9 @@ function openApp(app){
   if (app.href) {
     if (app.kind === 'html') {
       if (openMode === 'inline') { openLinkInPage(app); return; }
-      const w = window.open(app.href, '_blank', 'noopener');
-      if (!w) toast('弹窗被拦了，再点一次。');
+      const w = window.open(app.href, '_blank');
+      if (w) { try { w.opener = null; } catch(e){} }
+      else toast('弹窗被拦了，再点一次。');
       return;
     }
     toast(app.kind === 'apk' ? '这个不能在这儿打开，拿走装。' : '这个打不开，拿走下。');

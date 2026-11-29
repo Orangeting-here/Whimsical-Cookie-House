@@ -319,6 +319,19 @@ pageSizeInput.onchange = ()=>{
     saveProgress();
 }
 
+//读取txt：按 BOM / UTF-8 / GBK / Big5 依次探测，避免中文 txt 整篇乱码
+async function readTextSmart(f){
+    const buf = await f.arrayBuffer();
+    const bytes = new Uint8Array(buf);
+    if(bytes.length>=2 && bytes[0]===0xFF && bytes[1]===0xFE) return new TextDecoder('utf-16le').decode(bytes);
+    if(bytes.length>=2 && bytes[0]===0xFE && bytes[1]===0xFF) return new TextDecoder('utf-16be').decode(bytes);
+    try{ return new TextDecoder('utf-8',{fatal:true}).decode(bytes); }catch(e){}
+    for(const enc of ['gbk','gb18030','big5']){
+        try{ const t=new TextDecoder(enc,{fatal:true}).decode(bytes); if(t && t.trim()) return t; }catch(e){}
+    }
+    return new TextDecoder('utf-8').decode(bytes);
+}
+
 //读取txt/docx
 fileInput.onchange = async e=>{
     const f = e.target.files[0];
@@ -327,7 +340,7 @@ fileInput.onchange = async e=>{
     const ext = f.name.split('.').pop().toLowerCase();
     try{
         if(ext === 'txt'){
-            const text = await f.text();
+            const text = await readTextSmart(f);
             readerScroll.value = text;
         }else if(ext === 'docx'){
             await ensureMammoth();
@@ -385,7 +398,18 @@ function getSelText(){
 }
 
 //Ollama流式调用：缓冲按行解析，全程 try/catch
+let warnedRemoteAi = false;
+function isLocalAiUrl(u){
+    try{ const h = new URL(u).hostname; return h==='127.0.0.1' || h==='localhost' || h==='::1'; }catch(e){ return false; }
+}
 async function ollamaReq(systemPrompt,userText){
+    if(!isLocalAiUrl(ollamaUrlInput.value) && !warnedRemoteAi){
+        warnedRemoteAi = true;
+        if(!confirm('当前 AI 地址不是本机（' + ollamaUrlInput.value + '）。继续后选中的正文会发送到该地址，确定吗？')){
+            aiResult.innerText = "已取消：正文没有发送。";
+            return;
+        }
+    }
     aiResult.innerText = "";
     let resp;
     try{

@@ -36,11 +36,13 @@
 
 ### 网页版
 
-直接用浏览器打开 `随手贴完整版.html` 即可，无需安装、无需联网。
+直接用浏览器打开 `最新版-随手贴.html` 即可，无需安装、无需联网。
 
 ### Android
 
-在 Android 手机上安装仓库中的 `随手贴_v1.1.apk`（需允许「安装未知来源应用」）。适用于 Android 7.0（API 24）及以上版本。
+在 Android 手机上安装仓库中的 `最新版-随手贴.apk`（需允许「安装未知来源应用」）。适用于 Android 7.0（API 24）及以上版本。
+
+> 安装包已更换签名证书（证书中不含省市信息）。此前装过旧版的设备，请先卸载旧版再安装，否则会提示签名冲突。
 
 ---
 
@@ -48,78 +50,9 @@
 
 ```
 .
-├── 随手贴完整版.html               # 应用主源码（单文件、自包含，可直接用浏览器打开）
-├── 随手贴_v1.1.apk                # 已签名的 Android 安装包
-├── README.md
-└── apk-build
-    └── android                    # Android 工程（WebView 套壳）
-        ├── settings.gradle
-        ├── build.gradle
-        ├── gradle.properties
-        └── app
-            ├── build.gradle
-            └── src/main
-                ├── AndroidManifest.xml
-                ├── assets/index.html        # 与主源码同步的网页副本
-                ├── java/com/suishoutie/app/MainActivity.java
-                └── res/                     # 图标与主题
-```
-
-> 注：Android SDK、Gradle 发行版、签名密钥与本地配置文件均不入库，需按下方说明自行准备。
-
----
-
-## 从源码构建 Android APK
-
-### 环境要求
-
-- JDK 17
-- Android SDK（含 `platforms;android-34`、`build-tools;34.0.0`、`platform-tools`）
-- Gradle 8.7（或使用工程自带的 Gradle Wrapper 思路）
-
-### 1. 准备签名密钥（可选，release 构建需要）
-
-```bash
-keytool -genkeypair -v \
-  -keystore suishoutie.keystore \
-  -alias suishoutie -keyalg RSA -keysize 2048 -validity 10000
-```
-
-### 2. 配置本地签名与 SDK 路径
-
-在 `apk-build/android/` 下新建两个不入库的本地文件：
-
-`keystore.properties`：
-
-```properties
-storeFile=../suishoutie.keystore
-storePassword=你的密钥库密码
-keyAlias=suishoutie
-keyPassword=你的密钥密码
-```
-
-`local.properties`：
-
-```properties
-sdk.dir=你的 Android SDK 绝对路径
-```
-
-### 3. 同步网页源码并构建
-
-```bash
-# 确保工程内网页副本与主源码一致
-cp 随手贴完整版.html apk-build/android/app/src/main/assets/index.html
-
-cd apk-build/android
-JAVA_HOME=/path/to/jdk17 \
-ANDROID_HOME=/path/to/android-sdk \
-gradle assembleRelease --no-daemon
-```
-
-构建产物位于：
-
-```
-app/build/outputs/apk/release/app-release.apk
+├── 最新版-随手贴.html        # 应用主源码（单文件、自包含，可直接用浏览器打开）
+├── 最新版-随手贴.apk         # 已签名的 Android 安装包
+└── README.md
 ```
 
 ---
@@ -134,11 +67,11 @@ app/build/outputs/apk/release/app-release.apk
 ## 已知限制与后续计划
 
 - 当前总结为「迄今累计」口径；按自然月 / 年自动生成的情感化总结（含创建时间字段）在规划中。
-- 回收站与到期自动清理尚未实现，当前删除为直接删除。
+- 删除的便签进入回收站，保留 7 天，可随时恢复；超期自动清理。
 - Windows 桌面版（EXE）计划使用 Tauri 调用系统 WebView2 内核，当前仓库暂未包含。
 
 ---
 
 ## 许可证
 
-本项目基于 [MIT License](LICENSE) 开源。
+本项目基于 [MIT License](../LICENSE) 开源。

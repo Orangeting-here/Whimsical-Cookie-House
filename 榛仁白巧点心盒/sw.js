@@ -1,8 +1,8 @@
 /* 离线缓存（仅 Pages / http(s) 生效；file:// 双击时不会注册）
    策略：HTML 走网络优先（保证改了立刻生效，离线才回落到缓存），
-        其余同源静态资源走「缓存优先 + 后台更新」（命中缓存立即返回，
-        同时静默拉一次最新版写回缓存，下次访问即新）。跨源（CDN）一律不拦。 */
-const CACHE = 'whimsical-v3'
+        其余同源静态资源走「缓存优先 + 节流回填」（命中缓存立即返回，
+        同一地址 60 秒内只静默回填一次，避免弱网/离线时白耗流量）。跨源（CDN）一律不拦。 */
+const CACHE = 'whimsical-v4'
 const CORE = ['./', './index.html']
 
 self.addEventListener('install', (e) => {
@@ -16,8 +16,14 @@ self.addEventListener('activate', (e) => {
   )
 })
 
-/* 后台静默刷新单个请求的缓存副本（不阻塞响应） */
+/* 回填节流：同一请求 60 秒内只拉一次，避免 cache-first 命中后反复请求 */
+const REVAL_STAMP = new Map()
 function revalidate(req) {
+  const key = req.url
+  const now = Date.now()
+  const last = REVAL_STAMP.get(key) || 0
+  if (now - last < 60000) return
+  REVAL_STAMP.set(key, now)
   fetch(req).then((r) => {
     if (r && r.ok) {
       const cp = r.clone()
@@ -43,7 +49,7 @@ self.addEventListener('fetch', (e) => {
         caches.open(CACHE).then((c) => c.put(req, cp)).catch(() => {})
         return r
       }).catch(() =>
-        caches.match(req).then((m) => m || caches.match('./index.html'))
+        caches.match(req).then((m) => m || caches.match('./index.html')).then((m) => m || offlineResponse())
       )
     )
     return
@@ -58,8 +64,17 @@ self.addEventListener('fetch', (e) => {
           caches.open(CACHE).then((c) => c.put(req, cp)).catch(() => {})
         }
         return r
-      })
+      }).catch(() => offlineResponse())
     })
   )
 })
+
+/* 无缓存且网络失败时给出明确的 504，避免 respondWith(undefined) 导致白页 */
+function offlineResponse() {
+  return new Response('离线且没有缓存副本', {
+    status: 504,
+    statusText: 'Offline',
+    headers: { 'Content-Type': 'text/plain; charset=utf-8' }
+  })
+}
 //（注：内容由AI生成）

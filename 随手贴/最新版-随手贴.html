@@ -368,6 +368,14 @@ main{position:fixed;top:56px;left:0;right:0;bottom:0;z-index:1}
       <div class="setting-row"><div><div class="st-label">恢复示例数据</div><div class="st-sub">重置回演示内容</div></div>
         <button class="btn danger" id="resetBtn" style="flex:none;padding:8px 12px;font-size:calc(var(--fs-base) * 13.0/15)">重置</button></div>
     </div>
+    <div class="row-group">
+      <div class="setting-row"><div><div class="st-label">最近删除</div><div class="st-sub">删掉的便签保留 7 天，可在这里恢复</div></div>
+        <button class="btn ghost" id="trashBtn" style="flex:none;padding:8px 12px;font-size:calc(var(--fs-base) * 13.0/15)">查看</button></div>
+    </div>
+    <div id="trashPanel" style="display:none;background:color-mix(in srgb,var(--ink-soft) 6%,transparent);border:1px solid var(--line);border-radius:12px;padding:12px;margin-top:10px">
+      <div class="st-label" style="margin-bottom:6px">最近删除（保留 7 天）</div>
+      <div id="trashList"></div>
+    </div>
     <input type="file" id="fileNoteImg" accept="image/*" hidden>
     <input type="file" id="filePageImg" accept="image/*" hidden>
     <input type="file" id="fileImport" accept=".json" hidden>
@@ -392,7 +400,8 @@ main{position:fixed;top:56px;left:0;right:0;bottom:0;z-index:1}
 /* ================= 数据层 ================= */
 var LS_KEY="suishoutie_full_v2";
 var SET_KEY="suishoutie_settings_v1";
-function daysFromNow(n){var d=new Date();d.setDate(d.getDate()+n);return d.toISOString().slice(0,10);}
+function localYMD(d){var y=d.getFullYear(),m=("0"+(d.getMonth()+1)).slice(-2),day=("0"+d.getDate()).slice(-2);return y+"-"+m+"-"+day;}
+function daysFromNow(n){var d=new Date();d.setDate(d.getDate()+n);return localYMD(d);}
 var seed=[
  {id:1,content:"交季度报告",cat:"工作",due:daysFromNow(1),urgency:3,important:3,done:false},
  {id:2,content:"和妈妈视频",cat:"生活",due:daysFromNow(0),urgency:2,important:3,done:false},
@@ -405,11 +414,16 @@ var seed=[
 ];
 var notes=load();
 function load(){try{var r=localStorage.getItem(LS_KEY);if(r)return JSON.parse(r);}catch(e){}return seed.slice();}
-function save(){try{localStorage.setItem(LS_KEY,JSON.stringify(notes));}catch(e){}}
+function storeWarn(e){
+  if(e&&(e.name==="QuotaExceededError"||e.name==="NS_ERROR_DOM_QUOTA_REACHED"||e.code===22))
+    toast("存储已满：请移除自定义背景图，或先导出备份再清理旧便签");
+  else if(window.console&&console.warn)console.warn("本地存储写入失败",e);
+}
+function save(){try{localStorage.setItem(LS_KEY,JSON.stringify(notes));}catch(e){storeWarn(e);}}
 var defSettings={dark:false,dynamic:true,fontSize:15,paperColor:"#FFFDF5",bgColor:"#F6F1E7",paperAlpha:100,noteImg:null,pageImg:null,cats:["工作","生活","健康","自我关怀","其他"]};
 var settings=loadSet();
 function loadSet(){try{var r=localStorage.getItem(SET_KEY);if(r)return Object.assign({},defSettings,JSON.parse(r));}catch(e){}return Object.assign({},defSettings);}
-function saveSet(){try{localStorage.setItem(SET_KEY,JSON.stringify(settings));}catch(e){}}
+function saveSet(){try{localStorage.setItem(SET_KEY,JSON.stringify(settings));}catch(e){storeWarn(e);}}
 var nextId=1000;
 
 /* ================= 工具 ================= */
@@ -860,10 +874,12 @@ $id("d-save").addEventListener("click",function(){
 $id("d-close").addEventListener("click",function(){$id("overlay-detail").classList.remove("open");overlayStack=overlayStack.filter(function(x){return x!=="overlay-detail";});});
 $id("d-delete").addEventListener("click",function(){
   if(!editingIdD)return;
+  var del=notes.filter(function(x){return x.id===editingIdD;})[0];
+  if(del)pushTrash(del);
   notes=notes.filter(function(x){return x.id!==editingIdD;});
   save();render();
   $id("overlay-detail").classList.remove("open");overlayStack=overlayStack.filter(function(x){return x!=="overlay-detail";});
-  toast("已删除");
+  toast("已删除，可在设置·最近删除里恢复");
 });
 
 /* ================= 完成/渲染统一 ================= */
@@ -927,13 +943,68 @@ $id("filePageImg").addEventListener("change",function(){
   this.value="";
 });
 
+/* ================= 回收站（最近删除 7 天） ================= */
+var TRASH_KEY="suishoutie_trash_v1",TRASH_DAYS=7;
+function loadTrash(){try{var r=localStorage.getItem(TRASH_KEY);if(r){var a=JSON.parse(r);if(Array.isArray(a))return a;}}catch(e){}return [];}
+var trash=loadTrash();
+function saveTrash(){try{localStorage.setItem(TRASH_KEY,JSON.stringify(trash));}catch(e){storeWarn(e);}}
+function pruneTrash(){var cut=Date.now()-TRASH_DAYS*86400000;var t=trash.filter(function(x){return x&&typeof x==="object"&&x.note&&typeof x.at==="number"&&x.at>=cut;});if(t.length!==trash.length){trash=t;saveTrash();}}
+function pushTrash(n){
+  pruneTrash();
+  trash.unshift({note:{id:n.id,content:n.content,cat:n.cat,due:n.due,urgency:n.urgency,important:n.important,done:n.done},at:Date.now()});
+  if(trash.length>50)trash=trash.slice(0,50);
+  saveTrash();
+}
+function daysLeft(at){var d=TRASH_DAYS-Math.floor((Date.now()-at)/86400000);return d<1?1:d;}
+function renderTrash(){
+  var box=$id("trashList");
+  if(!box)return;
+  pruneTrash();
+  box.innerHTML="";
+  if(!trash.length){
+    var e=document.createElement("div");
+    e.style.cssText="color:var(--ink-soft);font-size:calc(var(--fs-base) * 13/15);padding:6px 2px";
+    e.textContent="最近 7 天没有删除记录。";
+    box.appendChild(e);
+    return;
+  }
+  trash.forEach(function(it){
+    var row=document.createElement("div");
+    row.style.cssText="display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)";
+    var txt=document.createElement("div");
+    txt.style.cssText="flex:1;min-width:0";
+    var t1=document.createElement("div");
+    t1.style.cssText="font-size:calc(var(--fs-base) * 13.5/15);overflow:hidden;text-overflow:ellipsis;white-space:nowrap";
+    t1.textContent=it.note.content||"（无内容）";
+    var t2=document.createElement("div");
+    t2.style.cssText="font-size:calc(var(--fs-base) * 11.5/15);color:var(--ink-soft);margin-top:2px";
+    t2.textContent=(it.note.cat||"其他")+" · 还剩 "+daysLeft(it.at)+" 天";
+    txt.appendChild(t1);txt.appendChild(t2);
+    var btn=document.createElement("button");
+    btn.className="btn ghost";
+    btn.style.cssText="flex:none;padding:6px 10px;font-size:calc(var(--fs-base) * 12.5/15)";
+    btn.textContent="恢复";
+    btn.addEventListener("click",function(){
+      var n=Object.assign({},it.note);
+      n.id=nextId++;
+      notes.push(n);
+      trash=trash.filter(function(x){return x!==it;});
+      save();saveTrash();render();renderTrash();toast("已恢复");
+    });
+    row.appendChild(txt);row.appendChild(btn);
+    box.appendChild(row);
+  });
+}
+
 /* ================= 备份 ================= */
 function saveFile(filename,content,type){
-  // APK WebView：走原生桥存到 Download 目录，并显示真实路径
+  // APK WebView：走原生桥存到 Download 目录；桥接若明确返回 false 视为失败
   if(window.AndroidBridge&&window.AndroidBridge.saveToDownload){
-    var base64=btoa(unescape(encodeURIComponent(content)));
-    window.AndroidBridge.saveToDownload(filename,base64);
-    return true;
+    try{
+      var base64=btoa(unescape(encodeURIComponent(content)));
+      var r=window.AndroidBridge.saveToDownload(filename,base64);
+      return r===false?false:"bridge";
+    }catch(e){return false;}
   }
   // 浏览器环境：触发系统下载（默认到下载目录）
   var blob=new Blob([content],{type:type||"application/octet-stream"});
@@ -942,14 +1013,16 @@ function saveFile(filename,content,type){
   a.download=filename;
   document.body.appendChild(a);a.click();
   setTimeout(function(){document.body.removeChild(a);URL.revokeObjectURL(a.href);},100);
-  return false;
+  return "browser";
 }
 function exportData(){
   var data={notes:notes,settings:settings,exported:new Date().toISOString()};
-  var filename="随手贴备份_"+new Date().toISOString().slice(0,10)+".json";
+  var filename="随手贴备份_"+localYMD(new Date())+".json";
   var json=JSON.stringify(data);
-  var viaBridge=saveFile(filename,json,"application/json");
-  toast(viaBridge?"已导出备份（存到下载目录）":"已导出："+filename+"（保存到系统下载目录）");
+  var r=saveFile(filename,json,"application/json");
+  if(r==="bridge")toast("已提交导出，请在系统下载目录查看（若没有，请检查存储权限）");
+  else if(r==="browser")toast("已导出："+filename);
+  else toast("导出失败：无法写入下载目录，请检查存储权限与剩余空间");
 }
 $id("exportBtn").addEventListener("click",exportData);
 $id("importBtn").addEventListener("click",function(){toast("请选择备份文件 (.json)");$id("fileImport").click();});
@@ -959,11 +1032,30 @@ $id("fileImport").addEventListener("change",function(){
   r.onload=function(){
     try{
       var data=JSON.parse(r.result);
-      if(data.notes&&Array.isArray(data.notes)){notes=data.notes;if(data.settings)settings=Object.assign({},defSettings,data.settings);nextId=1000;notes.forEach(function(n){if(n.id>=nextId)nextId=n.id+1;});}
-      save();saveSet();applySettings();syncSettingsUI();toast("导入成功");
+      if(!data||!Array.isArray(data.notes))throw new Error("bad shape");
+      notes=data.notes.filter(function(n){return n&&typeof n==="object"&&!Array.isArray(n);}).map(function(n,i){
+        return {
+          id:(typeof n.id==="number"&&isFinite(n.id))?n.id:(1000+i),
+          content:String(n.content==null?"":n.content),
+          cat:String(n.cat||"其他"),
+          due:(typeof n.due==="string"&&n.due)?n.due:null,
+          urgency:(typeof n.urgency==="number"&&n.urgency>=0&&n.urgency<=3)?n.urgency:0,
+          important:(typeof n.important==="number"&&n.important>=0&&n.important<=3)?n.important:0,
+          done:!!n.done
+        };
+      });
+      if(data.settings&&typeof data.settings==="object")settings=Object.assign({},defSettings,data.settings);
+      nextId=1000;notes.forEach(function(n){if(n.id>=nextId)nextId=n.id+1;});
+      save();saveSet();applySettings();syncSettingsUI();toast("导入成功，共 "+notes.length+" 条");
     }catch(e){toast("备份文件格式无效");}
   };
   r.readAsText(file);this.value="";
+});
+$id("trashBtn").addEventListener("click",function(){
+  var p=$id("trashPanel");
+  var willOpen=(p.style.display==="none"||!p.style.display);
+  p.style.display=willOpen?"block":"none";
+  if(willOpen)renderTrash();
 });
 $id("resetBtn").addEventListener("click",function(){
   notes=seed.map(function(s){return Object.assign({},s);});
@@ -1119,7 +1211,9 @@ applySettings();
 document.body.classList.remove("dark");
 if(settings.dark)document.body.classList.add("dark");
 nextId=1000;notes.forEach(function(n){if(n.id>=nextId)nextId=n.id+1;});
+pruneTrash();
 renderStair();
+$id("view-stair").classList.add("active");
 
 /* 暴露全局（供内联 onclick） */
 window.openAdd=openAdd;

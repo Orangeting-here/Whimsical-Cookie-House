@@ -12406,7 +12406,7 @@ const Runtime = (() => {
 
   function App(options) {
     appInst = Object.assign({ globalData: {} }, options)
-    appInst.globalData = Object.assign({ openid: '', token: '', loggedIn: false, loginError: '' }, options.globalData || {})
+    appInst.globalData = Object.assign({}, options.globalData || {})
     return appInst
   }
 
@@ -14950,6 +14950,12 @@ $ch.push(h("div", { 'class': "scrollarea" + "", "scroll-y": "", "scroll-into-vie
               $ch.push(h("div", { 'class': "forget-desc" + "" }, function() {
                 var $ch = []
                 $ch.push(h('#text', { text: (__str($d.wardDesc)) }, []))
+                return $ch
+              }()))
+              /* ws */
+              $ch.push(h("div", { 'class': "forget-desc" + "", 'style': "opacity:.72;margin-top:2px" }, function() {
+                var $ch = []
+                $ch.push(h('#text', { text: "请勿记录可识别患者的姓名、住院号等个人信息" }, []))
                 return $ch
               }()))
               /* ws */
@@ -17498,7 +17504,7 @@ if ($d.showDevMsg) {
         /* ws */
         $ch.push(h("div", { 'class': "log-foot" + "" }, function() {
           var $ch = []
-          $ch.push(h('#text', { text: "感谢使用 · 更多想法可到公众号「轻枫万悦」留言" }, []))
+          $ch.push(h('#text', { text: "感谢使用" }, []))
           return $ch
         }()))
         /* ws */
@@ -18609,7 +18615,7 @@ $ch.push(h("div", { 'class': "scrollarea" + "", "scroll-y": "" }, function() {
     /* ws */
     $ch.push(h("div", { 'class': "intro" + "" }, function() {
       var $ch = []
-      $ch.push(h('#text', { text: "\n      本项目使用了以下 MIT 许可的开源项目，按其许可要求保留原版权声明与许可全文。\n      完整声明见仓库根目录 THIRD_PARTY_NOTICES.md。\n    " }, []))
+      $ch.push(h('#text', { text: "\n      本项目使用了以下开源项目，许可类型以各行标注为准，按其许可要求保留原版权声明与许可全文。\n      完整声明见仓库根目录 THIRD-PARTY-NOTICES.txt。\n    " }, []))
       return $ch
     }()))
     /* ws */
@@ -18762,7 +18768,7 @@ $ch.push(h("div", { 'class': "scrollarea" + "", "scroll-y": "" }, function() {
     /* ws */
     $ch.push(h("div", { 'class': "footer" + "" }, function() {
       var $ch = []
-      $ch.push(h('#text', { text: "以上开源项目随本应用分发，许可类型以各行标注为准；完整声明见仓库根目录 THIRD_PARTY_NOTICES.md。" }, []))
+      $ch.push(h('#text', { text: "以上开源项目随本应用分发，许可类型以各行标注为准；完整声明见仓库根目录 THIRD-PARTY-NOTICES.txt。" }, []))
       return $ch
     }()))
     /* ws */
@@ -27456,13 +27462,13 @@ $ch.push(h("div", { 'class': "scrollarea" + "", "scroll-y": "" }, function() {
       /* ws */
       $ch.push(h("div", { 'class': "card-title" + "" }, function() {
         var $ch = []
-        $ch.push(h('#text', { text: "图片转文字 · 端侧 OCR" }, []))
+        $ch.push(h('#text', { text: "图片转文字 · 本地识别" }, []))
         return $ch
       }()))
       /* ws */
       $ch.push(h("div", { 'class': "card-sub" + "" }, function() {
         var $ch = []
-        $ch.push(h('#text', { text: "识别在本地完成，图片不会上传到任何服务器" }, []))
+        $ch.push(h('#text', { text: "识别在本地完成，图片不会上传到任何服务器；首次识别需联网下载识别引擎，之后走浏览器缓存" }, []))
         return $ch
       }()))
       /* ws */
@@ -28593,6 +28599,12 @@ $ch.push(h("div", { 'class': "scrollarea" + "", "scroll-y": "" }, function() {
       $ch.push(h("div", { 'class': "card-sub" + "" }, function() {
         var $ch = []
         $ch.push(h('#text', { text: "整份题库切成单题 · 抽题 · 看选项做题 · 本地判分" }, []))
+        return $ch
+      }()))
+      /* ws */
+      $ch.push(h("div", { 'class': "card-sub" + "", 'style': "opacity:.72;margin-top:2px" }, function() {
+        var $ch = []
+        $ch.push(h('#text', { text: "题库为个人整理，版权归原命题机构；仅供个人学习，请勿商用或再分发" }, []))
         return $ch
       }()))
       /* ws */
@@ -34155,12 +34167,7 @@ var __MODULES = {
   const Loading = require("common/loading")
   
   App({
-    globalData: {
-      openid: '',
-      token: '',
-      loggedIn: false,
-      loginError: ''
-    },
+    globalData: {},
   
     onLaunch() {
       theme.init()
@@ -40265,7 +40272,7 @@ var __MODULES = {
         key: 'ocr', // 模块标识（分包 root：modules/ocr）
         name: '图片转文字',
         shortName: '字', // 卡片角标
-        desc: '端侧 OCR 离线识别印刷文字，图片不上传，结果可复制 / 导出 txt',
+        desc: 'OCR 识别印刷文字，图片不上传；首次识别需联网下载识别引擎，结果可复制 / 导出 txt',
         entry: '/modules/ocr/pages/index/index', // 模块首页（分包内页面路径）
         color: '#06B6D4', color2: '#0891B2', // 卡片渐变角标（start → end）
         group: 'convert'
@@ -45460,7 +45467,7 @@ var __MODULES = {
      * [cookie-box] 图片转文字模块 · 首页
      * 职责：选一张图片 → 本地 OCR 识别出印刷文字 → 结果可编辑、复制、导出 txt。
      * 关系：独立分包页面；识别全程在本地完成（modules/ocr/utils/vk-ocr.js 封装 runOCR），
-     *       图片不上传服务器，断网 / 飞行模式可用。
+     *       图片不上传服务器；首次识别需联网下载识别引擎，之后断网 / 飞行模式可用。
      * 关键设计：
      *   - 引擎：mpx.createVKSession({ track: { OCR: { mode: 2 } } }) → session.runOCR({ frameBuffer, width, height })，
      *     结果经 updateAnchors 事件回传（每个 anchor.text 为一段文本），基础库门槛 2.27.0；
@@ -75909,10 +75916,10 @@ var __MODULES = {
   try {
     /**
      * [cookie-box] 第三方开源许可声明页
-     * 职责：在应用内展示本项目使用的开源项目声明（MIT 许可全文），与根目录 THIRD_PARTY_NOTICES.md 同步。
+     * 职责：在应用内展示本项目使用的开源项目声明（MIT 许可全文），与根目录 THIRD-PARTY-NOTICES.txt 同步。
      * 关系：被 app.json 注册为主包页面，从首页「开源许可」入口进入；主题由 common/theme 统一管理。
      * 关键设计：
-     *   - 数据集中在 notices.js（与 THIRD_PARTY_NOTICES.md 同源），页面只做渲染与展开/收起；
+     *   - 数据集中在 notices.js（与 THIRD-PARTY-NOTICES.txt 同源），页面只做渲染与展开/收起；
      *   - theme-behavior 自动注入 themeClass 与导航栏配色。
      */
     const themeBehavior = require("common/theme-behavior")
@@ -75939,7 +75946,7 @@ var __MODULES = {
 "pages/license/notices": function(module, exports, require) {
   /**
    * [cookie-box] 第三方开源许可声明数据
-   * 与根目录 THIRD_PARTY_NOTICES.md 保持同步；页面 pages/license 渲染本数据。
+   * 与根目录 THIRD-PARTY-NOTICES.txt 保持同步；页面 pages/license 渲染本数据。
    */
   const APACHE_TEXT = `Apache License 2.0
   
@@ -76009,6 +76016,24 @@ var __MODULES = {
       usage: 'PDF → 图片 本地解析与渲染（断网可用），与飞鼠格式内置的 PDF.js 运行时为同款引擎',
       note: '未修改库本体；适配层仅做环境 polyfill / stub 与主线程 fake worker 挂载，渲染时嵌入字体以系统字体近似。',
       text: APACHE_TEXT
+    },
+    {
+      name: 'pako',
+      url: 'https://github.com/nodeca/pako',
+      license: 'MIT License',
+      copyright: 'Copyright (C) 2014-2017 Vitaly Puzrin, Andrei Tuputcyn',
+      files: '内嵌于 ZIP 压缩 / 解压与 inflate 兜底（源码含 “pako deflate (from Nodeca project)” 标记）',
+      usage: 'ZIP 压缩解压、deflate/inflate',
+      text: MIT_TEXT
+    },
+    {
+      name: 'three.js',
+      url: 'https://github.com/mrdoob/three.js',
+      license: 'MIT License',
+      copyright: 'Copyright © three.js authors',
+      files: 'modules/stickman/vendor/scoped-three（以 scoped 方式内嵌）',
+      usage: '动作参考模块的三维渲染',
+      text: MIT_TEXT
     }
   ]
   
